@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kasir Skapsa</title>
+  <style>
+    :root{
+      --bg1:#071028;
+      --bg2:#021529;
+      --neon1:#00aaff;
+      --neon2:#33ccff;
+      --panel:#081525;
+      --muted:#9bb3c9;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family: Inter, "Segoe UI", Arial, sans-serif;background: radial-gradient(1200px 800px at 10% 20%, rgba(0,15,40,0.85), transparent 20%), linear-gradient(180deg,var(--bg1),var(--bg2)); color:#dfeffb;}
+    .wrap{max-width:1100px;margin:28px auto;padding:22px;border-radius:18px;background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); box-shadow: 0 6px 30px rgba(0,0,0,0.6); border: 1px solid rgba(0,170,255,0.06); position:relative; overflow:hidden;}
+    /* header */
+    .header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    .logo{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--neon1),var(--neon2));display:flex;align-items:center;justify-content:center;color:#021; font-weight:700; font-size:18px; box-shadow:0 0 18px rgba(0,170,255,0.25);}
+    .title{font-size:36px; font-weight:800; letter-spacing:2px; text-shadow: 0 0 18px rgba(0,170,255,0.25);}
+    .header-actions{margin-left:auto;display:flex;gap:10px}
+    .btn-ghost{border:1px solid rgba(0,170,255,0.12);color:var(--neon1);padding:8px 12px;border-radius:10px;background:transparent;cursor:pointer}
+    /* main layout */
+    .mainGrid{display:grid;grid-template-columns: 1fr 360px; gap:18px;}
+    .panel{background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:18px;border-radius:14px;border:1px solid rgba(0,170,255,0.06); box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
+    /* form */
+    .form{border:1px solid rgba(0,170,255,0.06); padding:16px;border-radius:12px; margin-bottom:14px}
+    .row{display:flex;gap:12px;align-items:center}
+    .col{flex:1}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type=text], input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(0,170,255,0.08);background:var(--glass); color:#dff; outline:none; transition:box-shadow .15s, transform .08s}
+    input:focus{box-shadow:0 0 18px rgba(0,170,255,0.14); transform:translateY(-1px)}
+    .btn-add{background: linear-gradient(90deg,var(--neon1),var(--neon2)); color:#021; border:none;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer; box-shadow: 0 8px 30px rgba(0,170,255,0.16)}
+    .btn-add:hover{filter:brightness(1.05); transform:translateY(-3px)}
+    /* autocomplete list */
+    .suggest{position:relative}
+    .list{position:absolute;left:0;right:0;top:100%;background:#052033;border:1px solid rgba(0,170,255,0.06);border-radius:8px;margin-top:8px;max-height:160px;overflow:auto;z-index:50}
+    .list div{padding:8px 10px;cursor:pointer;border-bottom:1px dashed rgba(255,255,255,0.02)}
+    .list div:hover{background:rgba(0,170,255,0.04)}
+    /* table */
+    table{width:100%;border-collapse:collapse;margin-top:8px}
+    thead th{font-size:14px;text-align:left;padding:12px;color:var(--neon1); border-bottom:1px solid rgba(0,170,255,0.06)}
+    tbody td{padding:12px; vertical-align:middle;border-bottom:1px solid rgba(255,255,255,0.02); color:#dff}
+    .prod-img{width:64px;height:48px;object-fit:cover;border-radius:8px;border:1px solid rgba(0,170,255,0.06); box-shadow:0 4px 14px rgba(0,0,0,0.6)}
+    .qty, .price, .subtotal{text-align:right}
+    .row-enter{animation:rowPop .35s ease-out}
+    @keyframes rowPop {from {transform:translateY(8px) scale(.98);opacity:0} to {transform:none;opacity:1}}
+    /* right summary */
+    .summary{display:flex;flex-direction:column; gap:12px; align-items:stretch; justify-content:flex-start}
+    .total-box{background:linear-gradient(180deg, rgba(0,170,255,0.06), rgba(0,100,200,0.03)); border:1px solid rgba(0,170,255,0.08); padding:20px;border-radius:12px; text-align:center}
+    .total-box h3{margin:0;color:var(--muted); font-weight:700}
+    .total-box p{font-size:44px;margin:10px 0 0;color:var(--neon2); font-weight:900; text-shadow:0 0 18px rgba(0,170,255,0.16)}
+    .checkout{display:block;background:transparent;border:1px solid rgba(0,170,255,0.12);padding:12px;border-radius:12px;color:var(--neon1);font-weight:700;cursor:pointer}
+    .checkout:hover{box-shadow: 0 6px 30px rgba(0,170,255,0.12); transform:translateY(-3px)}
+    .small-muted{font-size:13px;color:var(--muted)}
+    /* responsive */
+    @media(max-width:980px){
+      .mainGrid{grid-template-columns: 1fr;}
+      .summary{order:2}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+<div class="header">
+  <div class="logo">
+    <img src="logo.png" width="60" height="60">
+  </div>
+
+  <div class="title">Kasir SKAPSA</div>
+
+  <div class="header-actions">
+    <button class="btn-ghost">Help</button>
+    <button class="btn-ghost">Logout</button>
+  </div>
+</div>
+
+
+    <div class="mainGrid">
+      <!-- left: panel with form and table -->
+      <div>
+        <div class="panel">
+          <div class="form">
+            <div style="display:flex;gap:12px;align-items:flex-end;">
+              <div style="flex:1">
+                <label>Nama Barang</label>
+                <div class="suggest">
+                  <input id="namaBarang" type="text" placeholder="Ketik nama, contoh: Indomie Goreng"/>
+                  <div id="suggestList" class="list" style="display:none;"></div>
+                </div>
+              </div>
+              <div style="width:140px">
+                <label>Harga</label>
+                <input id="hargaBarang" type="number" placeholder="3000" />
+              </div>
+              <div style="width:110px">
+                <label>Jumlah</label>
+                <input id="jumlahBarang" type="number" value="1" min="1" />
+              </div>
+              <div style="width:130px">
+                <button id="btnAdd" class="btn-add">Add Item</button>
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:12px;align-items:center">
+              <span class="small-muted">Tip: pilih dari saran atau ketik nama lengkap untuk men-trigger gambar otomatis</span>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <table id="tableTrans">
+              <thead>
+                <tr>
+                  <th>Gambar</th>
+                  <th>Nama</th>
+                  <th class="price">Harga</th>
+                  <th class="qty">Jumlah</th>
+                  <th class="subtotal">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody id="daftarBarang"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- right: summary -->
+      <div>
+        <div class="panel summary">
+          <div class="total-box">
+            <h3>Total</h3>
+            <p id="totalHarga">0</p>
+            <button id="btnCheckout" class="checkout">Checkout</button>
+          </div>
+          <div class="panel">
+            <h4 style="margin:0 0 8px 0">Ringkasan Cepat</h4>
+            <div class="small-muted">Item unik: <strong id="uniqueCount">0</strong></div>
+            <div class="small-muted">Jumlah barang (pcs): <strong id="totalItems">0</strong></div>
+            <div style="margin-top:8px">
+              <button id="clearBtn" class="btn-ghost" style="width:100%;">Clear Transaksi</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div> <!-- end grid -->
+  </div>
+
+  <script>
+    // Mini database produk (nama -> image url). For demo we use placeholder images labelled.
+    const dbBarang = {
+      
+     
+      "Sprite Kaleng": "img/sprite kaleng.jpeg",
+     
+      "Teh Botol": "img/teh botol.jpeg",
+      "Milo Kotak": "img/susu milo.jpeg",
+      "Susu Ultra": "img/susu ultramilk.jpeg",
+      "Roti Tawar": "img/roti tawar.jpeg",
+     
+     
+      "Chitato": "img/chitato.jpeg",
+      "Lifebuoy Sabun": "img/sabun mandi.jpeg",
+      "Shampoo Clear": "img/shampo.jpeg",
+    
+      "Telur 1kg": "img/telur.",
+      "Sarden ABC": "img/sarden.jpeg",
+      "Rinso 700g": "img/sabun cuci baju.jpeg",
+      "Downy Sachet": "img/pewangi pakaian.jpeg",
+	  "Aqua 600ml": "img/aqua.jpg",
+	  "Coca Cola Kaleng": "img/cola.jpg",
+	  "Indomie Goreng": "img/indomie.jpg",
+      "Kopi Kapal Api": "img/kopi.jpeg"
+    };
+
+    // State transaksi
+    let total = 0;
+    let items = []; // array of {name, price, qty, img}
+
+    // Elements
+    const namaEl = document.getElementById('namaBarang');
+    const hargaEl = document.getElementById('hargaBarang');
+    const jumlahEl = document.getElementById('jumlahBarang');
+    const daftarEl = document.getElementById('daftarBarang');
+    const totalEl = document.getElementById('totalHarga');
+    const uniqueCountEl = document.getElementById('uniqueCount');
+    const totalItemsEl = document.getElementById('totalItems');
+    const suggestList = document.getElementById('suggestList');
+
+    // Autocomplete suggestions
+    namaEl.addEventListener('input', onNamaInput);
+    namaEl.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter'){ e.preventDefault(); addItem(); }
+    });
+
+    function onNamaInput(){
+      const q = namaEl.value.trim().toLowerCase();
+      if(!q){ suggestList.style.display='none'; return; }
+      const keys = Object.keys(dbBarang).filter(k => k.toLowerCase().includes(q)).slice(0,8);
+      if(keys.length === 0){ suggestList.style.display='none'; return; }
+      suggestList.innerHTML = keys.map(k => `<div data-name="${escapeHtml(k)}">${escapeHtml(k)}</div>`).join('');
+      suggestList.style.display = 'block';
+      Array.from(suggestList.children).forEach(node => {
+        node.addEventListener('click', () => {
+          namaEl.value = node.dataset.name;
+          // auto-fill image by setting a hint price? leave price to user
+          suggestList.style.display='none';
+        });
+      });
+    }
+
+    // Hide suggestion when clicking outside
+    document.addEventListener('click', (e)=> {
+      if(!e.target.closest('.suggest')) suggestList.style.display='none';
+    });
+
+    document.getElementById('btnAdd').addEventListener('click', addItem);
+    document.getElementById('btnCheckout').addEventListener('click', checkout);
+    document.getElementById('clearBtn').addEventListener('click', clearAll);
+
+    function addItem(){
+      const name = namaEl.value.trim();
+      const price = parseFloat(hargaEl.value);
+      const qty = parseInt(jumlahEl.value) || 1;
+      if(!name || !price || price <= 0 || qty <= 0){ alert('Isi nama, harga (>0) dan jumlah dengan benar.'); return; }
+
+      const img = dbBarang[name] || "https://via.placeholder.com/160x120.png?text=No+Image";
+      const subtotal = price * qty;
+      total += subtotal;
+      items.push({name, price, qty, img});
+
+      // render row
+      const tr = document.createElement('tr');
+      tr.classList.add('row-enter');
+      tr.innerHTML = `
+        <td><img src="${img}" class="prod-img" alt="${escapeHtml(name)}" /></td>
+        <td>${escapeHtml(name)}</td>
+        <td class="price">Rp ${numberWithCommas(price)}</td>
+        <td class="qty">${qty}</td>
+        <td class="subtotal">Rp ${numberWithCommas(subtotal)}</td>
+      `;
+      daftarEl.appendChild(tr);
+      updateSummary();
+
+      // small visual and reset
+      namaEl.value=''; hargaEl.value=''; jumlahEl.value='1';
+      namaEl.focus();
+    }
+
+    function updateSummary(){
+      totalEl.innerText = numberWithCommas(total);
+      uniqueCountEl.innerText = items.length;
+      const pcs = items.reduce((s,i)=> s + Number(i.qty), 0);
+      totalItemsEl.innerText = pcs;
+    }
+
+    function checkout(){
+      if(items.length === 0){ alert('Belum ada item.'); return; }
+      // simple checkout: show receipt in new window (very basic)
+      const receipt = `
+        <html><head><title>Receipt</title><style>body{font-family:Arial;padding:20px;color:#021}h2{color:#00aaff}</style></head>
+        <body>
+        <h2>Struk Pembayaran</h2>
+        <div>Tanggal: ${new Date().toLocaleString()}</div>
+        <hr/>
+        ${items.map(i => `<div style="display:flex;justify-content:space-between"><div>${i.name} x${i.qty}</div><div>Rp ${numberWithCommas(i.price*i.qty)}</div></div>`).join('')}
+        <hr/>
+        <h3>Total: Rp ${numberWithCommas(total)}</h3>
+        </body></html>
+      `;
+      const w = window.open('', '_blank');
+      w.document.write(receipt);
+      w.document.close();
+      // reset after checkout
+      clearAll();
+    }
+
+    function clearAll(){
+      items = []; total = 0; daftarEl.innerHTML=''; updateSummary();
+    }
+
+    // helpers
+    function numberWithCommas(x){ return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+    function escapeHtml(s){ return s.replaceAll && s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') || s; }
+
+    // For demo: prefill some rows
+    (function seed(){
+      const demo = [
+        {name:'Indomie Goreng', price:3000, qty:1},
+        {name:'Aqua 600ml', price:4000, qty:1},
+        {name:'Coca Cola Kaleng', price:2500, qty:1}
+      ];
+      demo.forEach(d => {
+        namaEl.value = d.name; hargaEl.value = d.price; jumlahEl.value = d.qty;
+        addItem();
+      });
+    })();
+  </script>
+</body>
+</html>
